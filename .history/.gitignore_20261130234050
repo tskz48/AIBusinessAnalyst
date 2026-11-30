@@ -1,0 +1,84 @@
+# ==========================
+# Python virtual environments
+# ==========================
+venv/
+.venv/
+env/
+
+# ==========================
+# Python cache files
+# ==========================
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# ==========================
+# Environment variables and secrets
+# ==========================
+.env
+.env.*
+!.env.example
+
+# ==========================
+# React Native / Node.js
+# ==========================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ==========================
+# Expo
+# ==========================
+.expo/
+.expo-shared/
+expo-env.d.ts
+web-build/
+dist/
+
+# ==========================
+# TypeScript
+# ==========================
+*.tsbuildinfo
+
+# ==========================
+# Datasets and uploaded files
+# ==========================
+uploads/
+*.csv
+*.xls
+*.xlsx
+*.parquet
+
+# ==========================
+# Testing and coverage
+# ==========================
+.pytest_cache/
+.coverage
+coverage/
+htmlcov/
+
+# ==========================
+# IDE settings
+# ==========================
+.vscode/
+.idea/
+
+# ==========================
+# Operating system files
+# ==========================
+.DS_Store
+Thumbs.db
+
+# ==========================
+# Log files
+# ==========================
+*.log
+
+# ==========================
+# Local model weights
+# ==========================
+*.safetensors
+*.gguf
+*.bin
