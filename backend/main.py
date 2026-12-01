@@ -223,6 +223,161 @@ Use for questions about specific groups. For example, cities, regions or states.
     )
 
 
+
+@tool
+def profit_margin_analysis(
+    profit_column: str = "Profit",
+    sales_column: str = "Sales",
+    group_column: str | None = None,
+    group_value: str | None = None,
+    margin_filter: Literal["all", "negative", "positive"] = "all",
+    ascending: bool = False
+) -> str:
+    """
+    Calculate overall or grouped profit margins as percentages.
+
+    Use for questions involving profit margins, profitability
+    by category, region, product or specific locations.
+
+    group_column: Column used to group or filter the dataset.
+    group_value: Specific group to analyse, such as New York.
+    margin_filter: Filter groups by positive or negative margins.
+    ascending: True to rank from lowest to highest profit margin.
+    """
+
+    df = load_dataset()
+
+    profit_col = resolve_column(df, [profit_column])
+    sales_col = resolve_column(df, [sales_column])
+
+    if profit_col is None or sales_col is None:
+        return (
+            "Unable to identify profit or sales columns. "
+            f"Available columns: {df.columns.tolist()}"
+        )
+
+    group_col = None
+
+    # Validate grouping column
+    if group_column is not None:
+
+        group_col = resolve_column(df, [group_column])
+
+        if group_col is None:
+            return (
+                f"Column '{group_column}' not found. "
+                f"Available columns: {df.columns.tolist()}"
+            )
+
+    # Filter for a specific group
+    if group_value is not None:
+
+        if group_col is None:
+            return "A group column is required for filtering."
+
+        df = df[
+            df[group_col].astype("string").str.strip().str.casefold()
+            == group_value.strip().casefold()
+        ].copy()
+
+        if df.empty:
+            return f"No records found for '{group_value}'."
+
+    # Convert columns to numerical values
+    profit = pd.to_numeric(df[profit_col], errors="coerce")
+    sales = pd.to_numeric(df[sales_col], errors="coerce")
+
+    # Validate numerical values
+    invalid = (
+        (df[profit_col].notna() & profit.isna())
+        | (df[sales_col].notna() & sales.isna())
+    )
+
+    if invalid.any():
+        return (
+            f"Cannot calculate profit margin: "
+            f"{int(invalid.sum())} rows contain invalid numerical values."
+        )
+
+    analysis_df = pd.DataFrame({
+        "Profit": profit,
+        "Sales": sales
+    })
+
+    if group_col is not None:
+        analysis_df["Group"] = df[group_col]
+
+    # Exclude rows with missing profit or sales
+    missing = int(
+        analysis_df[["Profit", "Sales"]]
+        .isna().any(axis=1).sum()
+    )
+
+    analysis_df = analysis_df.dropna(
+        subset=["Profit", "Sales"]
+    )
+
+    if analysis_df.empty:
+        return "No valid profit and sales records available."
+
+    # Calculate overall or specific-group profit margin
+    if group_col is None or group_value is not None:
+
+        total_profit = analysis_df["Profit"].sum()
+        total_sales = analysis_df["Sales"].sum()
+
+        if total_sales == 0:
+            return "Profit margin is undefined because total sales are zero."
+
+        profit_margin = (total_profit / total_sales) * 100
+
+        return (
+            f"Group: {group_value or 'Entire dataset'}\n"
+            f"Total profit: {total_profit:.2f}\n"
+            f"Total sales: {total_sales:.2f}\n"
+            f"Profit margin: {profit_margin:.2f}%\n"
+            f"Rows excluded due to missing values: {missing}"
+        )
+
+    # Calculate profit margin for each group
+    result = (
+        analysis_df.groupby("Group", dropna=False)[["Profit", "Sales"]]
+        .sum()
+    )
+
+    result["Profit Margin (%)"] = (
+        result["Profit"]
+        / result["Sales"].where(result["Sales"] != 0)
+    ) * 100
+
+    undefined = int(result["Profit Margin (%)"].isna().sum())
+
+    # Filter positive or negative profit margins
+    if margin_filter == "negative":
+        result = result[result["Profit Margin (%)"] < 0]
+
+    elif margin_filter == "positive":
+        result = result[result["Profit Margin (%)"] > 0]
+
+    # Rank groups by profit margin
+    result = result.sort_values(
+        by="Profit Margin (%)",
+        ascending=ascending
+    )
+
+    return (
+        f"Grouped by: {group_col}\n"
+        f"Profit column: {profit_col}\n"
+        f"Sales column: {sales_col}\n"
+        f"Rows excluded due to missing values: {missing}\n"
+        f"Groups with undefined profit margins: {undefined}\n"
+        f"Margin filter: {margin_filter}\n"
+        f"Matching groups: {len(result)}\n"
+        f"First 20 matching groups:\n"
+        f"{result.head(20).round(2).to_string()}"
+    )
+
+
 # ----------------------------------
 # Initialise Local LLM
 # ----------------------------------

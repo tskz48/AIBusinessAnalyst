@@ -13,6 +13,10 @@ __pycache__/
 *.pyo
 *.pyd
 
+
+# Local editing history
+.history/
+
 # ==========================
 # Environment variables and secrets
 # ==========================
