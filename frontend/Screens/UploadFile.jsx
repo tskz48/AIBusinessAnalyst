@@ -11,6 +11,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import * as DocumentPicker from 'expo-document-picker';
 import axios from 'axios';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function FileUpload({ onUploadSuccess }) {
 
@@ -52,15 +53,13 @@ export default function FileUpload({ onUploadSuccess }) {
         const formData = new FormData();
 
         try {
-            if (Platform.OS === 'web') {
-                formData.append('file', file.file);
-            } else {
+            
                 formData.append('file', {
                     uri: file.uri,
                     name: file.name,
                     type: file.mimeType || 'application/octet-stream',
                 });
-            }
+            
 
             const response = await axios.post(
                 'http://192.168.1.133:8000/upload',
@@ -83,7 +82,7 @@ export default function FileUpload({ onUploadSuccess }) {
     };
 
     return (
-        <View style={styles.container}>
+        <SafeAreaView style={styles.container}>
 
             {/* Application header */}
 
@@ -253,6 +252,213 @@ export default function FileUpload({ onUploadSuccess }) {
 
             </View>
 
-        </View>
+        </SafeAreaView>
     );
 }
+
+const styles = StyleSheet.create({
+
+    container: {
+        flex: 1,
+        backgroundColor: '#F1F5F9',
+        padding: 24,
+    },
+
+    header: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+        paddingBottom: 20,
+        borderBottomWidth: 1,
+        borderBottomColor: '#E2E8F0',
+    },
+
+    logo: {
+        width: 44,
+        height: 44,
+        borderRadius: 12,
+        backgroundColor: '#1E3A5F',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+
+    appTitle: {
+        fontSize: 20,
+        fontWeight: '700',
+        color: '#0F172A',
+    },
+
+    appSubtitle: {
+        fontSize: 13,
+        color: '#64748B',
+        marginTop: 3,
+    },
+
+    content: {
+        width: '100%',
+        maxWidth: 560,
+        alignSelf: 'center',
+        marginTop: 40,
+    },
+
+    title: {
+        fontSize: 28,
+        fontWeight: '700',
+        color: '#0F172A',
+        textAlign: 'center',
+    },
+
+    subtitle: {
+        fontSize: 14,
+        color: '#64748B',
+        textAlign: 'center',
+        lineHeight: 22,
+        marginTop: 10,
+        marginBottom: 28,
+    },
+
+    card: {
+        backgroundColor: '#FFFFFF',
+        borderRadius: 18,
+        padding: 24,
+        borderWidth: 1,
+        borderColor: '#E2E8F0',
+
+        shadowColor: '#0F172A',
+        shadowOffset: {
+            width: 0,
+            height: 4,
+        },
+        shadowOpacity: 0.06,
+        shadowRadius: 12,
+        elevation: 3,
+    },
+
+    uploadArea: {
+        backgroundColor: '#F8FAFC',
+        borderWidth: 1.5,
+        borderColor: '#CBD5E1',
+        borderStyle: 'dashed',
+        borderRadius: 12,
+        padding: 24,
+        alignItems: 'center',
+    },
+
+    iconContainer: {
+        width: 70,
+        height: 70,
+        backgroundColor: '#E8EFFA',
+        borderRadius: 18,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginBottom: 18,
+    },
+
+    uploadTitle: {
+        fontSize: 17,
+        fontWeight: '600',
+        color: '#1E293B',
+    },
+
+    fileFormats: {
+        fontSize: 13,
+        color: '#64748B',
+        marginTop: 8,
+        textAlign: 'center',
+    },
+
+    browseButton: {
+        backgroundColor: '#FFFFFF',
+        borderWidth: 1,
+        borderColor: '#CBD5E1',
+        borderRadius: 8,
+        paddingVertical: 12,
+        paddingHorizontal: 24,
+        marginTop: 20,
+    },
+
+    browseText: {
+        color: '#1E3A5F',
+        fontWeight: '600',
+        fontSize: 14,
+    },
+
+    selectedFile: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: '#F8FAFC',
+        borderRadius: 10,
+        padding: 12,
+        marginTop: 20,
+        gap: 12,
+    },
+
+    fileIcon: {
+        backgroundColor: '#DCFCE7',
+        width: 44,
+        height: 44,
+        borderRadius: 10,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+
+    fileDetails: {
+        flex: 1,
+    },
+
+    fileName: {
+        fontSize: 14,
+        fontWeight: '600',
+        color: '#1E293B',
+    },
+
+    fileStatus: {
+        fontSize: 12,
+        color: '#64748B',
+        marginTop: 4,
+    },
+
+    uploadButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: '#1E3A5F',
+        borderRadius: 10,
+        padding: 16,
+        marginTop: 20,
+        gap: 10,
+    },
+
+    uploadButtonText: {
+        color: '#FFFFFF',
+        fontSize: 15,
+        fontWeight: '600',
+    },
+
+    disabledButton: {
+        opacity: 0.5,
+    },
+
+    errorText: {
+        color: '#DC2626',
+        textAlign: 'center',
+        marginTop: 15,
+        fontSize: 13,
+    },
+
+    successText: {
+        color: '#15803D',
+        textAlign: 'center',
+        marginTop: 15,
+        fontSize: 13,
+    },
+
+    footer: {
+        fontSize: 12,
+        color: '#64748B',
+        textAlign: 'center',
+        marginTop: 24,
+        lineHeight: 18,
+    },
+
+});

@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import FileUpload from './Screens/UploadFile.jsx';
 import BusinessChat from './Screens/BusinessChat.jsx';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 
 export default function App() {
@@ -25,6 +26,8 @@ export default function App() {
 
 
     return (
+
+        <SafeAreaProvider>
 
         <KeyboardProvider>
 
@@ -49,6 +52,7 @@ export default function App() {
 
         </View>
         </KeyboardProvider>
+        </SafeAreaProvider>
 
     );
 }
